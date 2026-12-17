@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Tests (FIFO, recalculation, reports, sync, HTTP)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start with docker compose
+        run: docker compose up -d --build
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 60); do curl -fs http://localhost:8787/api/summary -o summary.json && break; sleep 1; done
+          node -e "
+            const s = require('./summary.json');
+            const ok = s.kpi.revenue === 690000 && s.kpi.cogs === 400000 && s.kpi.profit === 161000 && s.kpi.stockValue === 280000;
+            console.log(s.kpi);
+            process.exit(ok ? 0 : 1);
+          "
+          curl -fs http://localhost:8787/ | grep -q 'Сводка'
+          curl -fs http://localhost:8787/operations | grep -q 'Новая продажа'
+      - name: Logs
+        if: always()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v
