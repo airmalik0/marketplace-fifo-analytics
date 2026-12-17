@@ -30,8 +30,8 @@ export interface Change {
   statements: Stmt[];
   source: Source;
   audit: (productId: number) => AuditEntry;
-  /** Audit line for a change that touches no product (for example a sync where nothing matched). */
-  auditWithoutProduct?: AuditEntry;
+  /** Extra audit line not tied to one product (for example the totals of a sync run). */
+  auditGeneral?: AuditEntry;
 }
 
 export interface CommitResult {
@@ -41,17 +41,22 @@ export interface CommitResult {
 
 /** Hands out ids before the batch, so rows inserted in one batch can reference each other. */
 export class Ids {
-  private readonly next = new Map<string, number>();
+  // The MAX(id) query is cached as a promise: concurrent take() calls (Promise.all) must not read it twice
+  // and hand out the same id.
+  private readonly base = new Map<string, Promise<number>>();
+  private readonly used = new Map<string, number>();
   constructor(private readonly db: Db) {}
 
   async take(table: 'product' | 'marketplace_listing' | 'receipt' | 'sale' | 'sale_return' | 'expense' | 'audit_log' | 'import_run'): Promise<number> {
-    let id = this.next.get(table);
-    if (id === undefined) {
-      const r = await this.db.first<{ m: number }>(`SELECT COALESCE(MAX(id), 0) AS m FROM ${table}`);
-      id = (r?.m ?? 0) + 1;
+    let base = this.base.get(table);
+    if (!base) {
+      base = this.db.first<{ m: number }>(`SELECT COALESCE(MAX(id), 0) AS m FROM ${table}`).then((r) => (r?.m ?? 0) + 1);
+      this.base.set(table, base);
     }
-    this.next.set(table, id + 1);
-    return id;
+    const start = await base;
+    const n = this.used.get(table) ?? 0;
+    this.used.set(table, n + 1);
+    return start + n;
   }
 }
 
@@ -167,10 +172,10 @@ export async function commit(db: Db, change: Change, ids = new Ids(db)): Promise
       shortageQty: next.shortages.reduce((s, x) => s + x.qty, 0),
     });
   }
-  if (results.length === 0 && change.auditWithoutProduct) {
+  if (change.auditGeneral) {
     const auditId = await ids.take('audit_log');
-    batch.push(auditStatement(auditId, change.auditWithoutProduct, change.source, null, null, null));
-    out.auditIds.push(auditId);
+    batch.push(auditStatement(auditId, change.auditGeneral, change.source, null, null, null));
+    out.auditIds.unshift(auditId);
   }
 
   try {
@@ -190,7 +195,7 @@ export function recalcMessage(rows: { name: string | null; cogs_before: number |
     .filter((r) => r.name !== null && r.cogs_before !== null && r.cogs_after !== null)
     .map((r) =>
       r.cogs_before === r.cogs_after
-        ? `Записано. Себестоимость «${r.name}» не изменилась: ${rub(r.cogs_after)}`
+        ? `Пересчитано: себестоимость «${r.name}» не изменилась, ${rub(r.cogs_after)}`
         : `Пересчитано: себестоимость «${r.name}» ${rub(r.cogs_before)} → ${rub(r.cogs_after)}`,
     );
 }

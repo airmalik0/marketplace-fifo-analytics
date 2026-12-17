@@ -27,6 +27,8 @@ import { Layout } from './layout';
 import { JournalPage, ProductsPage } from './misc';
 import { EditPage, OperationsPage, receiptValues, saleValues, type FormState } from './operations';
 import { SummaryPage } from './summary';
+import { IntegrationsPage, integrationsData } from './integrations';
+import { ADAPTERS, syncMarketplace } from '../integrations/sync';
 
 type Env = { Variables: { db: Db } };
 type C = Context<Env>;
@@ -196,6 +198,22 @@ export function createApp(getDb: (c: Context) => Db) {
       if (!(e instanceof Refused)) throw e;
       return productsPage(c, echo(b), [e.message], 422);
     }
+  });
+
+  app.get('/integrations', async (c) => {
+    const db = c.var.db;
+    return render(c, 'Интеграции', <IntegrationsPage data={await integrationsData(db)} flash={await flashFor(db, c.req.query('done'))} />);
+  });
+
+  app.post('/integrations/:mp/sync', async (c) => {
+    const mp = c.req.param('mp');
+    if (mp !== 'ozon' && mp !== 'wb') throw new Refused('Такой площадки нет', 404);
+    const b = await body(c);
+    const iso = (v: unknown, d: string) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : d);
+    const from = iso(b.from, '2026-12-01');
+    const to = iso(b.to, '2026-12-31');
+    const r = await syncMarketplace(c.var.db, ADAPTERS[mp], from <= to ? { from, to } : { from: to, to: from });
+    return done(c, '/integrations', r.commit);
   });
 
   app.get('/journal', async (c) => render(c, 'Журнал', <JournalPage rows={await journal(c.var.db)} />));

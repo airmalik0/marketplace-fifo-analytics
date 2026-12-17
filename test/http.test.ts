@@ -27,6 +27,7 @@ describe('HTTP smoke', () => {
       '/operations/sales/1/edit',
       '/products',
       '/journal',
+      '/integrations',
       '/api/summary',
       '/api/ledger?metric=revenue',
     ]) {
@@ -45,14 +46,14 @@ describe('HTTP smoke', () => {
     const { app } = await appWith();
     const res = await app.request(
       '/operations/sales',
-      form({ marketplace: 'wb', product: '2', date: '2026-12-09', qty: '1', unit_price: '1200', commission: '100', logistics: '', advertising: '' }),
+      form({ marketplace: 'wb', product: '2', date: '2026-12-09', qty: '1', unit_price: '1200', commission: '100', logistics: '50', advertising: '20' }),
     );
     expect(res.status).toBe(303);
     const page = (await (await app.request(res.headers.get('location')!)).text()).replace(/\u00a0/g, ' ');
     expect(page).toContain('Пересчитано: себестоимость «Товар Б» 1 200 ₽ → 1 800 ₽');
     const api = await (await app.request('/api/summary?from=2026-12-01&to=2026-12-31')).json();
     expect(api.kpi.revenue).toBe(690000 + 120000);
-    expect(api.kpi.profit).toBe(161000 + 120000 - 60000 - 10000);
+    expect(api.kpi.profit).toBe(161000 + 120000 - 60000 - 10000 - 5000 - 2000);
   });
 
   it('invalid form and a sale above stock answer 422 and write nothing', async () => {
@@ -66,5 +67,15 @@ describe('HTTP smoke', () => {
     expect(over.status).toBe(422);
     expect((await over.text()).replace(/\u00a0/g, ' ')).toContain('доступно 1 шт «Товар А»');
     expect((await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM sale'))!.n).toBe(3);
+  });
+
+  it('sync buttons import operations and show the totals', async () => {
+    const { app } = await appWith();
+    const res = await app.request('/integrations/ozon/sync', form({ from: '2026-12-01', to: '2026-12-31' }));
+    expect(res.status).toBe(303);
+    const page = (await (await app.request(res.headers.get('location')!)).text()).replace(/\u00a0/g, ' ');
+    expect(page).toContain('Ozon: получено 4, новых 1, изменено 0, без изменений 2, нераспознано 1');
+    expect(page).toContain('Пересчитано: себестоимость «Товар Б» 1 200 ₽ → 1 800 ₽');
+    expect(page).toContain('1745109999');
   });
 });

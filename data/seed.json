@@ -12,7 +12,7 @@
   "sales": [
     {
       "id": 1, "marketplace": "ozon", "product": "A-001", "date": "2026-12-05", "qty": 2, "unit_price": 1500,
-      "external_id": "39504872-0012-1",
+      "external_id": "39504872-0012-1/1745102841",
       "expenses": { "commission": 300, "logistics": 100, "advertising": 150 }
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "id": 3, "marketplace": "ozon", "product": "B-001", "date": "2026-12-07", "qty": 2, "unit_price": 1200,
-      "external_id": "39504872-0027-1",
+      "external_id": "39504872-0027-1/1745102842",
       "expenses": { "commission": 240, "logistics": 120, "advertising": 80 }
     }
   ]

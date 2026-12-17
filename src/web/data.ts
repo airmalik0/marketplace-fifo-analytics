@@ -76,7 +76,7 @@ export async function flashFor(db: Db, done: string | undefined): Promise<string
   const rows = await db.all<{ name: string | null; cogs_before: number | null; cogs_after: number | null; summary: string }>(
     `SELECT p.name, a.cogs_before, a.cogs_after, a.summary
      FROM audit_log a LEFT JOIN product p ON p.id = a.product_id
-     WHERE a.id IN (${ids.map((_, i) => `:id${i}`).join(', ')}) ORDER BY a.id`,
+     WHERE a.id IN (${ids.map((_, i) => `:id${i}`).join(', ')}) ORDER BY a.product_id IS NOT NULL, a.id`,
     Object.fromEntries(ids.map((id, i) => [`id${i}`, id])),
   );
   const recalc = recalcMessage(rows);

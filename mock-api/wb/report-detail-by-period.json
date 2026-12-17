@@ -1,0 +1,19 @@
+[
+  {
+    "realizationreport_id": 301245781,
+    "rrd_id": 2847301001,
+    "srid": "5e8c1f2a3b4d4e6f9a7b8c9d0e1f2a3b",
+    "nm_id": 248137301,
+    "sa_name": "A-001",
+    "subject_name": "Товар А",
+    "doc_type_name": "Продажа",
+    "quantity": 1,
+    "retail_price_withdisc_rub": 1500,
+    "ppvz_sales_commission": 150,
+    "delivery_rub": 80,
+    "deduction": 100,
+    "bonus_type_name": "Оказание услуг «ВБ.Продвижение»",
+    "sale_dt": "2026-12-06T12:30:00",
+    "rr_dt": "2026-12-14"
+  }
+]
