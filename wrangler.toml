@@ -1,0 +1,15 @@
+# Public demo on Cloudflare Workers + D1. Deploy: npm run deploy (the app applies its own migrations on start).
+name = "marketplace-fifo-analytics"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "marketplace-fifo-analytics"
+database_id = "ea43a7ea-542e-4155-96f6-bc236d3ea3fe"
