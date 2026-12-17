@@ -6,7 +6,7 @@
 flowchart TB
   subgraph SRC[Источники]
     OZ[Ozon Seller API]
-    WB[WB Statistics API]
+    WB[WB API: отчёт реализации]
     MAN[Ручной ввод: формы]
     FUT_SRC[Будущие: 1С, банк, поставщики]
   end
