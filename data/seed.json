@@ -1,0 +1,29 @@
+{
+  "comment": "Test data from the assignment. Money in rubles, converted to kopecks on load. Year 2026.",
+  "products": [
+    { "id": 1, "sku": "A-001", "name": "Товар А", "listings": { "ozon": "1745102841", "wb": "248137301" } },
+    { "id": 2, "sku": "B-001", "name": "Товар Б", "listings": { "ozon": "1745102842", "wb": "248137302" } }
+  ],
+  "receipts": [
+    { "id": 1, "product": "A-001", "date": "2026-12-01", "qty": 1, "unit_cost": 800 },
+    { "id": 2, "product": "A-001", "date": "2026-12-03", "qty": 3, "unit_cost": 1000 },
+    { "id": 3, "product": "B-001", "date": "2026-12-04", "qty": 5, "unit_cost": 600 }
+  ],
+  "sales": [
+    {
+      "id": 1, "marketplace": "ozon", "product": "A-001", "date": "2026-12-05", "qty": 2, "unit_price": 1500,
+      "external_id": "39504872-0012-1",
+      "expenses": { "commission": 300, "logistics": 100, "advertising": 150 }
+    },
+    {
+      "id": 2, "marketplace": "wb", "product": "A-001", "date": "2026-12-06", "qty": 1, "unit_price": 1500,
+      "external_id": "5e8c1f2a3b4d4e6f9a7b8c9d0e1f2a3b",
+      "expenses": { "commission": 150, "logistics": 50, "advertising": 100 }
+    },
+    {
+      "id": 3, "marketplace": "ozon", "product": "B-001", "date": "2026-12-07", "qty": 2, "unit_price": 1200,
+      "external_id": "39504872-0027-1",
+      "expenses": { "commission": 240, "logistics": 120, "advertising": 80 }
+    }
+  ]
+}

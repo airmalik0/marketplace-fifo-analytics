@@ -1,0 +1,26 @@
+{
+  "name": "marketplace-fifo-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node --disable-warning=ExperimentalWarning dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npx --yes wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^4.13.27"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}
