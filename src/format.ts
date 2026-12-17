@@ -19,7 +19,7 @@ export function marginPct(profit: number, revenue: number): number | null {
 }
 
 export const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? '\u2212' : `${String(v).replace('.', ',')}${NBSP}%`;
+  v === null || v === undefined ? '\u2212' : `${v.toFixed(1).replace('.', ',')}${NBSP}%`;
 
 /** 2026-12-05 -> 05.12.2026 */
 export const dateRu = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;

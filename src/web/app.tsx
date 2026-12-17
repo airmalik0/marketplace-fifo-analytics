@@ -137,7 +137,7 @@ export function createApp(getDb: (c: Context) => Db) {
     const db = c.var.db;
     const s = await getSaleForm(db, idParam(c));
     if (!s) throw new Refused('Продажа не найдена', 404);
-    const note = s.external_id ? `Продажа пришла из API площадки (${s.external_id}). Следующая синхронизация вернёт данные площадки, если они отличаются.` : null;
+    const note = s.external_id ? `Продажа пришла из API площадки (${s.external_id}). Правка сохранится, но если площадка позже изменит эту запись, синхронизация перезапишет её данными площадки.` : null;
     return render(c, 'Правка продажи', <EditPage kind="sale" id={s.id} products={await productOptions(db)} values={saleValues(s)} errors={[]} note={note} />);
   });
 
