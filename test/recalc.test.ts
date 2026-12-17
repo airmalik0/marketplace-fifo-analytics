@@ -62,7 +62,7 @@ describe('refusals keep the data untouched', () => {
     const before = await count(db, 'sale');
     const err = await createSale(db, sale({ qty: 2, date: '2026-12-10' })).catch((e) => e);
     expect(err).toBeInstanceOf(Refused);
-    expect(err.message).toContain('на 10.12 доступно 1 шт «Товар А»');
+    expect(err.message).toContain('на 10.12 доступно 1 шт «Товар А», а новой продаже нужно 2 шт');
     expect(await count(db, 'sale')).toBe(before);
     expect(await productCogs(db, A)).toBe(R(2800));
   });
@@ -71,7 +71,7 @@ describe('refusals keep the data untouched', () => {
     const db = await freshDb();
     const err = await deleteReceipt(db, 2).catch((e) => e);
     expect(err).toBeInstanceOf(Refused);
-    expect(err.message).toContain('на 05.12 доступно 1 шт «Товар А»');
+    expect(err.message).toContain('на 05.12 доступно 1 шт «Товар А», а продаже #1 нужно 2 шт');
     expect(await count(db, 'receipt')).toBe(3);
   });
 

@@ -135,9 +135,11 @@ export async function commit(db: Db, change: Change, ids = new Ids(db)): Promise
     for (const { state, before, next } of results) {
       const s = newShortages(before, next)[0];
       if (s) {
+        const isNew = !state.events.sales.some((x) => x.id === s.saleId);
         throw new Refused(
           `Не хватает товара: на ${dayMonth(s.date)} доступно ${s.available} шт «${state.name}», ` +
-            `а продаже #${s.saleId} нужно ${s.available + s.qty} шт. Ничего не записано: сначала внесите поступление.`,
+            `а ${isNew ? 'новой продаже' : `продаже #${s.saleId}`} нужно ${s.available + s.qty} шт. ` +
+            'Ничего не записано: сначала внесите поступление.',
         );
       }
     }
