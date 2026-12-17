@@ -30,6 +30,20 @@ describe('recalculation after changes in the past', () => {
     expect(await productCogs(db, A)).toBe(R(2900));
   });
 
+  it('two writes at the same moment: one is saved, the other is asked to retry, nothing is half-written', async () => {
+    const db = await freshDb();
+    // Both writes read the next receipt id before either of them is committed, so they get the same id.
+    const results = await Promise.allSettled([
+      createReceipt(db, { productId: A, date: '2026-12-02', qty: 2, unitCost: R(700) }),
+      createReceipt(db, { productId: B, date: '2026-12-02', qty: 1, unitCost: R(500) }),
+    ]);
+    const statuses = results.map((r) => (r.status === 'fulfilled' ? 'ok' : r.reason instanceof Refused ? r.reason.status : String(r.reason)));
+    expect(statuses).toEqual(['ok', 409]);
+    expect(await count(db, 'receipt')).toBe(4);
+    expect(await productCogs(db, A)).toBe(R(2200));
+    expect(await productCogs(db, B)).toBe(R(1200)); // the refused write left Товар Б as it was
+  });
+
   it('moving a sale to another product recalculates both products', async () => {
     const db = await freshDb();
     await updateSale(db, 2, sale({ marketplace: 'wb', productId: B, date: '2026-12-06', qty: 1 }));

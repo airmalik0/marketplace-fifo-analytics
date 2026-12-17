@@ -183,8 +183,10 @@ export async function commit(db: Db, change: Change, ids = new Ids(db)): Promise
   try {
     await db.batch(batch);
   } catch (e) {
-    if (String(e).includes('product.rev')) {
-      throw new Refused('Данные товара только что изменились в другом окне. Обновите страницу и повторите.', 409);
+    // product.rev: someone recalculated the same product after we read it.
+    // UNIQUE on an id: another write took the same pre-assigned id a moment earlier (ids are handed out before the batch).
+    if (String(e).includes('product.rev') || /UNIQUE constraint failed: \w+\.id\b/.test(String(e))) {
+      throw new Refused('Данные только что изменились в другом окне. Обновите страницу и повторите.', 409);
     }
     throw e;
   }
