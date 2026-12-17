@@ -3,7 +3,7 @@
 ## Модули и потоки данных
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph SRC[Источники]
     OZ[Ozon Seller API]
     WB[WB Statistics API]
