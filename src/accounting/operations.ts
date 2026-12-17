@@ -343,7 +343,7 @@ export interface ProductInput {
   wbSku: string;
 }
 
-export async function createProduct(db: Db, input: ProductInput): Promise<number> {
+export async function createProduct(db: Db, input: ProductInput): Promise<{ productId: number; auditId: number }> {
   if (await db.first('SELECT 1 FROM product WHERE sku = :sku', { sku: input.sku })) {
     throw new Refused(`Артикул ${input.sku} уже есть`);
   }
@@ -376,5 +376,5 @@ export async function createProduct(db: Db, input: ProductInput): Promise<number
     ),
   );
   await db.batch(statements);
-  return id;
+  return { productId: id, auditId };
 }
